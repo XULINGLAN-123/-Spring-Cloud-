@@ -1,0 +1,4 @@
+jwt:
+  secret: MyMovieSecretKeyForJWTTokenGeneration2024
+  expiration: 86400000
+

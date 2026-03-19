@@ -1,0 +1,65 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: rgba(17, 24, 39, 0.12);
+  --card-bg: #ffffff;
+  --card-bg-2: #f3f4f6;
+  --input-bg: #ffffff;
+  --input-text: #111827;
+  --header-bg: rgba(255, 255, 255, 0.85);
+  --menu-bg: #ffffff;
+  --accent: #e94560;
+  --accent-2: #d3344f;
+  --shadow: 0 10px 30px rgba(17, 24, 39, 0.08);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f0f1a;
+  --text: #e0e0e0;
+  --muted: #9aa0aa;
+  --border: rgba(255, 255, 255, 0.14);
+  --card-bg: #16213e;
+  --card-bg-2: #1a1a2e;
+  --input-bg: #1a1a2e;
+  --input-text: #eee;
+  --header-bg: rgba(26, 26, 46, 0.9);
+  --menu-bg: #111827;
+  --accent: #e94560;
+  --accent-2: #ff5c77;
+  --shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+a { color: #e94560; }
+input, button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+input, textarea, select { background: var(--input-bg); color: var(--input-text); }
+button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+button:hover { opacity: 0.9; }
+.card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: transform 0.2s;
+  box-shadow: var(--shadow);
+}
+.card:hover { transform: translateY(-4px); }

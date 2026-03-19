@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mymovie.mapper.RatingMapper">
+    <resultMap id="BaseResultMap" type="com.mymovie.entity.Rating">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="movie_id" property="movieId"/>
+        <result column="rating" property="rating"/>
+        <result column="rated_at" property="ratedAt"/>
+    </resultMap>
+
+    <insert id="insertOrUpdate">
+        INSERT INTO rating (user_id, movie_id, rating)
+        VALUES (#{userId}, #{movieId}, #{rating})
+        ON DUPLICATE KEY UPDATE rating = #{rating}
+    </insert>
+
+    <select id="selectAvgAndCountByMovieId" resultType="map">
+        SELECT COALESCE(AVG(r.rating), 0) AS avgRating, COUNT(*) AS ratingCount
+        FROM rating r
+        LEFT JOIN watch_status ws ON ws.user_id = r.user_id AND ws.movie_id = r.movie_id
+        WHERE r.movie_id = #{movieId}
+          AND COALESCE(ws.watched, 1) = 1
+    </select>
+
+    <select id="selectByUserAndMovie" resultMap="BaseResultMap">
+        SELECT * FROM rating WHERE user_id = #{userId} AND movie_id = #{movieId}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM rating WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectAllRatings" resultMap="BaseResultMap">
+        SELECT * FROM rating
+    </select>
+
+    <select id="selectUserRatingMatrix" resultType="map">
+        SELECT user_id as userId, movie_id as movieId, rating as rating
+        FROM rating
+    </select>
+
+    <select id="selectPopularMovieIds" resultType="long">
+        SELECT r.movie_id
+        FROM rating r
+        LEFT JOIN watch_status ws ON ws.user_id = r.user_id AND ws.movie_id = r.movie_id
+        WHERE COALESCE(ws.watched, 1) = 1
+        GROUP BY r.movie_id
+        ORDER BY COUNT(*) DESC, AVG(r.rating) DESC, r.movie_id
+        LIMIT #{limit}
+    </select>
+</mapper>
+

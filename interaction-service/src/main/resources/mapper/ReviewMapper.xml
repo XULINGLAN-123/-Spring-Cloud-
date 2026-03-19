@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mymovie.mapper.ReviewMapper">
+    <resultMap id="BaseResultMap" type="com.mymovie.entity.Review">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="movie_id" property="movieId"/>
+        <result column="content" property="content"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="nickname" property="nickname"/>
+        <result column="rating" property="rating"/>
+        <result column="watched" property="watched"/>
+    </resultMap>
+
+    <insert id="insertOrUpdate">
+        INSERT INTO review (user_id, movie_id, content)
+        VALUES (#{userId}, #{movieId}, #{content})
+        ON DUPLICATE KEY UPDATE content = #{content}, updated_at = CURRENT_TIMESTAMP
+    </insert>
+
+    <select id="selectByMovieId" resultMap="BaseResultMap">
+        SELECT r.*,
+               NULL AS nickname,
+               ra.rating AS rating,
+               COALESCE(ws.watched, IF(ra.rating IS NULL, 0, 1)) AS watched
+        FROM review r
+        LEFT JOIN rating ra ON ra.user_id = r.user_id AND ra.movie_id = r.movie_id
+        LEFT JOIN watch_status ws ON ws.user_id = r.user_id AND ws.movie_id = r.movie_id
+        WHERE r.movie_id = #{movieId}
+        ORDER BY r.created_at DESC
+    </select>
+
+    <select id="selectByUserAndMovie" resultMap="BaseResultMap">
+        SELECT * FROM review WHERE user_id = #{userId} AND movie_id = #{movieId}
+    </select>
+
+    <select id="selectCommentedMoviesByUserId" resultType="com.mymovie.dto.CommentedMovieDto">
+        SELECT
+            rv.movie_id AS movieId,
+            NULL AS title,
+            NULL AS posterUrl,
+            (SELECT rating FROM rating ra WHERE ra.user_id = rv.user_id AND ra.movie_id = rv.movie_id LIMIT 1) AS rating,
+            rv.created_at AS commentedAt
+        FROM review rv
+        WHERE rv.user_id = #{userId}
+        ORDER BY rv.created_at DESC
+    </select>
+</mapper>
+

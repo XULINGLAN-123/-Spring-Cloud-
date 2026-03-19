@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mymovie.mapper.UserMapper">
+    <resultMap id="BaseResultMap" type="com.mymovie.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="phone" property="phone"/>
+        <result column="password" property="password"/>
+        <result column="nickname" property="nickname"/>
+        <result column="avatar_url" property="avatarUrl"/>
+        <result column="signature" property="signature"/>
+        <result column="role" property="role"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM user WHERE id = #{id}
+    </select>
+
+    <select id="selectByUsername" resultMap="BaseResultMap">
+        SELECT * FROM user WHERE username = #{username}
+    </select>
+
+    <select id="selectByPhone" resultMap="BaseResultMap">
+        SELECT * FROM user WHERE phone = #{phone}
+    </select>
+
+    <select id="selectFirstByRole" resultMap="BaseResultMap">
+        SELECT * FROM user WHERE role = #{role} LIMIT 1
+    </select>
+
+    <select id="selectMaxNumericUsername" resultType="int">
+        SELECT COALESCE(MAX(CAST(username AS UNSIGNED)), 0)
+        FROM user
+        WHERE username REGEXP '^[0-9]{4}$'
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user (username, phone, password, nickname, avatar_url, signature, role)
+        VALUES (#{username}, #{phone}, #{password}, #{nickname}, #{avatarUrl}, #{signature}, #{role})
+    </insert>
+
+    <update id="updateProfile">
+        UPDATE user
+        SET nickname = #{nickname},
+            avatar_url = #{avatarUrl},
+            signature = #{signature}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateRoleAndPassword">
+        UPDATE user
+        SET role = #{role},
+            password = #{password}
+        WHERE username = #{username}
+    </update>
+
+    <select id="selectNicknamesByIds" resultType="map">
+        SELECT id, username, nickname
+        FROM user
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT * FROM user
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+                OR nickname LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM user
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+                OR nickname LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <update id="updateRoleById">
+        UPDATE user SET role = #{role} WHERE id = #{id}
+    </update>
+
+    <update id="updatePasswordById">
+        UPDATE user SET password = #{password} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM user WHERE id = #{id}
+    </delete>
+</mapper>
+

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mymovie.mapper.MovieMapper">
+    <resultMap id="BaseResultMap" type="com.mymovie.entity.Movie">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="director" property="director"/>
+        <result column="casts" property="casts"/>
+        <result column="genres" property="genresText"/>
+        <result column="description" property="description"/>
+        <result column="poster_url" property="posterUrl"/>
+        <result column="release_year" property="releaseYear"/>
+        <result column="region" property="region"/>
+        <result column="runtime_minutes" property="runtimeMinutes"/>
+        <result column="release_date" property="releaseDate"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM movie WHERE id = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT m.* FROM movie m
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND m.title LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="genre != null and genre != ''">
+                AND CONCAT(',', REPLACE(REPLACE(IFNULL(m.genres, ''), '，', ','), ' ', ''), ',') LIKE CONCAT('%,', #{genre}, ',%')
+            </if>
+        </where>
+        ORDER BY m.id ${order}
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM movie m
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND m.title LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="genre != null and genre != ''">
+                AND CONCAT(',', REPLACE(REPLACE(IFNULL(m.genres, ''), '，', ','), ' ', ''), ',') LIKE CONCAT('%,', #{genre}, ',%')
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByIds" resultMap="BaseResultMap">
+        SELECT * FROM movie WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY FIELD(id,
+        <foreach collection="ids" item="id" separator=",">
+            #{id}
+        </foreach>
+        )
+    </select>
+
+    <select id="selectPopularMovies" resultMap="BaseResultMap">
+        SELECT m.* FROM movie m
+        LEFT JOIN (
+            SELECT movie_id, COUNT(*) as cnt, AVG(rating) as avg_rating
+            FROM rating GROUP BY movie_id
+        ) r ON m.id = r.movie_id
+        ORDER BY COALESCE(r.cnt, 0) DESC, COALESCE(r.avg_rating, 0) DESC, m.id
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectAllGenresText" resultType="string">
+        SELECT genres
+        FROM movie
+        WHERE genres IS NOT NULL AND genres != ''
+    </select>
+
+    <update id="updatePosterUrl">
+        UPDATE movie
+        SET poster_url = #{posterUrl}
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO movie (title, director, casts, genres, description, poster_url, release_year, region, runtime_minutes, release_date)
+        VALUES (#{title}, #{director}, #{casts}, #{genresText}, #{description}, #{posterUrl}, #{releaseYear}, #{region}, #{runtimeMinutes}, #{releaseDate})
+    </insert>
+
+    <update id="update">
+        UPDATE movie
+        SET title = #{title},
+            director = #{director},
+            casts = #{casts},
+            genres = #{genresText},
+            description = #{description},
+            poster_url = #{posterUrl},
+            release_year = #{releaseYear},
+            region = #{region},
+            runtime_minutes = #{runtimeMinutes},
+            release_date = #{releaseDate}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM movie WHERE id = #{id}
+    </delete>
+</mapper>
+

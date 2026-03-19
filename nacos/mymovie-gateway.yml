@@ -1,0 +1,29 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: user-service
+          uri: lb://mymovie-user-service
+          predicates:
+            - Path=/api/auth/**,/api/users/**
+
+        - id: admin-service
+          uri: lb://mymovie-admin-service
+          predicates:
+            - Path=/api/admin/**
+
+        - id: movie-service
+          uri: lb://mymovie-movie-service
+          predicates:
+            - Path=/api/movies/**,/api/genres
+
+        - id: interaction-service
+          uri: lb://mymovie-interaction-service
+          predicates:
+            - Path=/api/ratings/**,/api/reviews,/api/watchStatus,/api/interactions/**
+
+        - id: recommend-service
+          uri: lb://mymovie-recommend-service
+          predicates:
+            - Path=/api/recommend
+
