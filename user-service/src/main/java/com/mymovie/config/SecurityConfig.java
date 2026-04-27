@@ -33,6 +33,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/users/*/public").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/users/*/commented-movies").permitAll()
                         .requestMatchers("/api/users/**").authenticated()
                         .requestMatchers("/api/admin/**").denyAll()
                         .requestMatchers("/api/**").permitAll()

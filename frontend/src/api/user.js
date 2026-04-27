@@ -12,3 +12,11 @@ export function getMyCommentedMovies() {
   return request.get('/users/me/commented-movies')
 }
 
+export function getPublicUser(userId) {
+  return request.get(`/users/${userId}/public`)
+}
+
+export function getPublicCommentedMovies(userId) {
+  return request.get(`/users/${userId}/commented-movies`)
+}
+

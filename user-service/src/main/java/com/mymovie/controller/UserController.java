@@ -4,6 +4,7 @@ import com.mymovie.client.InteractionClient;
 import com.mymovie.client.MovieClient;
 import com.mymovie.common.Result;
 import com.mymovie.dto.CommentedMovieDto;
+import com.mymovie.dto.PublicUserProfileResponse;
 import com.mymovie.dto.UpdateProfileRequest;
 import com.mymovie.dto.UserProfileResponse;
 import com.mymovie.service.UserService;
@@ -25,6 +26,37 @@ public class UserController {
     private final UserService userService;
     private final InteractionClient interactionClient;
     private final MovieClient movieClient;
+
+    @GetMapping("/{id}/public")
+    public Result<PublicUserProfileResponse> publicProfile(@PathVariable("id") Long id) {
+        var user = userService.getById(id);
+        if (user == null) {
+            return Result.error(404, "用户不存在");
+        }
+        String sig = user.getSignature() == null ? "" : user.getSignature();
+        return Result.success(new PublicUserProfileResponse(
+                user.getId(), user.getUsername(), user.getNickname(), user.getAvatarUrl(), sig, user.getCreatedAt()));
+    }
+
+    @GetMapping("/{id}/commented-movies")
+    public Result<List<CommentedMovieDto>> publicCommentedMovies(@PathVariable("id") Long id) {
+        if (userService.getById(id) == null) {
+            return Result.error(404, "用户不存在");
+        }
+        try {
+            Result<List<CommentedMovieDto>> base = interactionClient.commentedMoviesByUserId(id);
+            if (base == null) {
+                return Result.error(500, "服务暂不可用");
+            }
+            if (base.getCode() != 200 || base.getData() == null) {
+                return base;
+            }
+            enrichCommentedMoviesWithPosters(base.getData());
+            return base;
+        } catch (Exception e) {
+            return Result.error(500, "加载评论电影失败");
+        }
+    }
 
     @GetMapping("/me")
     public Result<UserProfileResponse> me(Authentication auth) {
@@ -63,13 +95,25 @@ public class UserController {
             return Result.error(401, "请先登录");
         }
         Result<List<CommentedMovieDto>> base = interactionClient.myCommentedMovies(authorization);
-        if (base == null || base.getCode() != 200 || base.getData() == null || base.getData().isEmpty()) return base;
-        List<Long> movieIds = base.getData().stream()
+        if (base == null || base.getCode() != 200 || base.getData() == null || base.getData().isEmpty()) {
+            return base;
+        }
+        enrichCommentedMoviesWithPosters(base.getData());
+        return base;
+    }
+
+    private void enrichCommentedMoviesWithPosters(List<CommentedMovieDto> data) {
+        if (data == null || data.isEmpty()) {
+            return;
+        }
+        List<Long> movieIds = data.stream()
                 .map(CommentedMovieDto::getMovieId)
                 .filter(id -> id != null)
                 .distinct()
                 .collect(Collectors.toList());
-        if (movieIds.isEmpty()) return base;
+        if (movieIds.isEmpty()) {
+            return;
+        }
         try {
             String csv = movieIds.stream().map(String::valueOf).collect(Collectors.joining(","));
             var moviesRes = movieClient.byIds(csv);
@@ -77,17 +121,20 @@ public class UserController {
                 Map<Long, com.mymovie.dto.MovieBriefDto> map = moviesRes.getData().stream()
                         .filter(m -> m.getId() != null)
                         .collect(Collectors.toMap(com.mymovie.dto.MovieBriefDto::getId, m -> m, (a, b) -> a));
-                for (CommentedMovieDto dto : base.getData()) {
-                    if (dto.getMovieId() == null) continue;
+                for (CommentedMovieDto dto : data) {
+                    if (dto.getMovieId() == null) {
+                        continue;
+                    }
                     var m = map.get(dto.getMovieId());
-                    if (m == null) continue;
+                    if (m == null) {
+                        continue;
+                    }
                     dto.setTitle(m.getTitle());
                     dto.setPosterUrl(m.getPosterUrl());
                 }
             }
         } catch (Exception ignored) {
         }
-        return base;
     }
 }
 

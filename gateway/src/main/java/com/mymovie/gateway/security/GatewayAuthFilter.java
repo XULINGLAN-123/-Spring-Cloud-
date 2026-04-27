@@ -79,6 +79,8 @@ public class GatewayAuthFilter implements GlobalFilter, Ordered {
         if (path.equals("/api/genres")) return true;
         if (path.equals("/api/recommend")) return true;
         if (path.equals("/api/reviews") && method == HttpMethod.GET) return true;
+        if (method == HttpMethod.GET && path.matches("/api/users/\\d+/public")) return true;
+        if (method == HttpMethod.GET && path.matches("/api/users/\\d+/commented-movies")) return true;
         return false;
     }
 

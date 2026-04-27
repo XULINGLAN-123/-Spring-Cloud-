@@ -56,7 +56,12 @@
       <ul class="review-list">
         <li v-for="r in reviews" :key="r.id" class="review-item">
           <div class="review-header">
-            <span class="nickname">{{ r.nickname || '用户' + r.userId }}</span>
+            <router-link
+              v-if="r.userId != null"
+              class="nickname link"
+              :to="{ name: 'UserPublic', params: { userId: String(r.userId) } }"
+            >{{ r.nickname || '用户' + r.userId }}</router-link>
+            <span v-else class="nickname">{{ r.nickname || '用户' }}</span>
             <span v-if="r.watched === false" class="watch-flag">没看过</span>
             <span v-else class="watch-flag watched">已看过</span>
             <span v-if="r.watched !== false && r.rating != null" class="user-rating">{{ '★'.repeat(Math.round(r.rating)) }}{{ '☆'.repeat(5 - Math.round(r.rating)) }} {{ r.rating }}</span>
@@ -224,6 +229,8 @@ function formatTime(str) {
 }
 .review-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
 .nickname { font-weight: 500; color: #e94560; }
+.nickname.link { text-decoration: none; cursor: pointer; }
+.nickname.link:hover { text-decoration: underline; }
 .watch-flag { font-size: 0.85rem; color: var(--muted); border: 1px solid var(--border); padding: 0.1rem 0.5rem; border-radius: 999px; }
 .watch-flag.watched { color: #c7f9cc; border-color: rgba(199, 249, 204, 0.25); }
 .user-rating { color: #ffc107; font-size: 0.9rem; }

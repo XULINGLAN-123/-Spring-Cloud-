@@ -25,4 +25,7 @@ public interface InteractionClient {
 
     @GetMapping("/internal/movies/{movieId}/rating-stats")
     Result<Map<String, Object>> getRatingStats(@PathVariable("movieId") Long movieId);
+
+    @GetMapping("/internal/users/{userId}/commented-movies")
+    Result<List<CommentedMovieDto>> commentedMoviesByUserId(@PathVariable("userId") Long userId);
 }

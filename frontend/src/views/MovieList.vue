@@ -20,9 +20,22 @@
       </div>
     </div>
     <div class="pagination">
-      <button :disabled="page <= 1" @click="page--; load()">上一页</button>
-      <span>第 {{ page }} 页 / 共 {{ totalPages }} 页</span>
-      <button :disabled="page >= totalPages" @click="page++; load()">下一页</button>
+      <button type="button" :disabled="page <= 1" @click="page--; load()">上一页</button>
+      <span class="page-info">第 {{ page }} 页 / 共 {{ totalPages }} 页</span>
+      <div class="page-jump">
+        <label for="page-jump-input">跳转</label>
+        <input
+          id="page-jump-input"
+          v-model.number="jumpPage"
+          type="number"
+          :min="1"
+          :max="totalPages"
+          step="1"
+          @keyup.enter="jumpToPage"
+        />
+        <button type="button" class="btn-jump" @click="jumpToPage">确定</button>
+      </div>
+      <button type="button" :disabled="page >= totalPages" @click="page++; load()">下一页</button>
     </div>
   </div>
 </template>
@@ -39,10 +52,25 @@ const genres = ref([])
 const keyword = ref('')
 const genre = ref('')
 const page = ref(1)
+const jumpPage = ref(1)
 const total = ref(0)
 const size = 15
 
 const totalPages = computed(() => Math.ceil(total.value / size) || 1)
+
+watch(page, (p) => {
+  jumpPage.value = p
+})
+
+function jumpToPage() {
+  let n = Math.trunc(Number(jumpPage.value))
+  if (!Number.isFinite(n)) return
+  const max = totalPages.value
+  n = Math.min(Math.max(1, n), max)
+  jumpPage.value = n
+  page.value = n
+  load()
+}
 
 async function load() {
   const res = await getMovieList({
@@ -96,5 +124,44 @@ h1 { margin-bottom: 1rem; }
 .info { padding: 0.75rem; }
 .info h3 { font-size: 1rem; margin-bottom: 0.25rem; }
 .year, .genres { font-size: 0.85rem; color: var(--muted); }
-.pagination { margin-top: 2rem; display: flex; align-items: center; gap: 1rem; }
+.pagination {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.page-info { white-space: nowrap; }
+.page-jump {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.page-jump label {
+  font-size: 0.9rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.page-jump input {
+  width: 4rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border, #333);
+  background: var(--card-bg-2, #16213e);
+  color: var(--text, #eee);
+  text-align: center;
+}
+.page-jump input::-webkit-outer-spin-button,
+.page-jump input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.page-jump input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.page-jump .btn-jump {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.9rem;
+}
 </style>

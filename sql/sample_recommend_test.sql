@@ -1,6 +1,7 @@
--- 推荐算法测试样例数据（>=20 用户，每人约 5 部电影：评分 + 评论）
--- 使用方式（先确保已导入 movie 数据）：
+-- 推荐算法测试样例：0101-0120 每人 5 部（评分+评论）+ 0121-0160 协同过滤高重叠组（每人 10 条评分，无评论，减轻脚本体积）
+-- 使用方式（先确保已导入 movie 数据，movie_id 1-30 须存在）：
 --   mysql -u root -p < sql/sample_recommend_test.sql
+-- 设计说明见文末「样例条数与影片范围」注释块
 SET NAMES utf8mb4;
 -- 拆库后：用户在 mymovie_user，交互数据在 mymovie_interaction，电影在 mymovie_movie
 -- 说明：脚本会跨库写入，因此这里不固定 USE 单个 schema
@@ -15,7 +16,7 @@ VALUES
 ('0002','13900000002',@PWD,'bob','https://i.pravatar.cc/150?img=2','', 'USER'),
 ('0003','13900000003',@PWD,'charlie','https://i.pravatar.cc/150?img=3','', 'USER');
 
--- 为避免与现有 demo 用户(0000-0003)冲突，这里用 0101-0120
+-- 为避免与现有 demo 用户(0000-0003)冲突，这里用 0101-0160
 INSERT IGNORE INTO `mymovie_user`.`user` (username, phone, password, nickname, avatar_url, signature, role)
 VALUES
 ('0101','18800000101',@PWD,'测试用户01','https://i.pravatar.cc/150?img=21','', 'USER'),
@@ -37,7 +38,47 @@ VALUES
 ('0117','18800000117',@PWD,'测试用户17','https://i.pravatar.cc/150?img=37','', 'USER'),
 ('0118','18800000118',@PWD,'测试用户18','https://i.pravatar.cc/150?img=38','', 'USER'),
 ('0119','18800000119',@PWD,'测试用户19','https://i.pravatar.cc/150?img=39','', 'USER'),
-('0120','18800000120',@PWD,'测试用户20','https://i.pravatar.cc/150?img=40','', 'USER');
+('0120','18800000120',@PWD,'测试用户20','https://i.pravatar.cc/150?img=40','', 'USER'),
+('0121','18900000121',@PWD,'测试用户21','https://i.pravatar.cc/150?img=41','', 'USER'),
+('0122','18900000122',@PWD,'测试用户22','https://i.pravatar.cc/150?img=42','', 'USER'),
+('0123','18900000123',@PWD,'测试用户23','https://i.pravatar.cc/150?img=43','', 'USER'),
+('0124','18900000124',@PWD,'测试用户24','https://i.pravatar.cc/150?img=44','', 'USER'),
+('0125','18900000125',@PWD,'测试用户25','https://i.pravatar.cc/150?img=45','', 'USER'),
+('0126','18900000126',@PWD,'测试用户26','https://i.pravatar.cc/150?img=46','', 'USER'),
+('0127','18900000127',@PWD,'测试用户27','https://i.pravatar.cc/150?img=47','', 'USER'),
+('0128','18900000128',@PWD,'测试用户28','https://i.pravatar.cc/150?img=48','', 'USER'),
+('0129','18900000129',@PWD,'测试用户29','https://i.pravatar.cc/150?img=49','', 'USER'),
+('0130','18900000130',@PWD,'测试用户30','https://i.pravatar.cc/150?img=50','', 'USER'),
+('0131','18900000131',@PWD,'测试用户31','https://i.pravatar.cc/150?img=51','', 'USER'),
+('0132','18900000132',@PWD,'测试用户32','https://i.pravatar.cc/150?img=52','', 'USER'),
+('0133','18900000133',@PWD,'测试用户33','https://i.pravatar.cc/150?img=53','', 'USER'),
+('0134','18900000134',@PWD,'测试用户34','https://i.pravatar.cc/150?img=54','', 'USER'),
+('0135','18900000135',@PWD,'测试用户35','https://i.pravatar.cc/150?img=55','', 'USER'),
+('0136','18900000136',@PWD,'测试用户36','https://i.pravatar.cc/150?img=56','', 'USER'),
+('0137','18900000137',@PWD,'测试用户37','https://i.pravatar.cc/150?img=57','', 'USER'),
+('0138','18900000138',@PWD,'测试用户38','https://i.pravatar.cc/150?img=58','', 'USER'),
+('0139','18900000139',@PWD,'测试用户39','https://i.pravatar.cc/150?img=59','', 'USER'),
+('0140','18900000140',@PWD,'测试用户40','https://i.pravatar.cc/150?img=60','', 'USER'),
+('0141','18900000141',@PWD,'测试用户41','https://i.pravatar.cc/150?img=1','', 'USER'),
+('0142','18900000142',@PWD,'测试用户42','https://i.pravatar.cc/150?img=2','', 'USER'),
+('0143','18900000143',@PWD,'测试用户43','https://i.pravatar.cc/150?img=3','', 'USER'),
+('0144','18900000144',@PWD,'测试用户44','https://i.pravatar.cc/150?img=4','', 'USER'),
+('0145','18900000145',@PWD,'测试用户45','https://i.pravatar.cc/150?img=5','', 'USER'),
+('0146','18900000146',@PWD,'测试用户46','https://i.pravatar.cc/150?img=6','', 'USER'),
+('0147','18900000147',@PWD,'测试用户47','https://i.pravatar.cc/150?img=7','', 'USER'),
+('0148','18900000148',@PWD,'测试用户48','https://i.pravatar.cc/150?img=8','', 'USER'),
+('0149','18900000149',@PWD,'测试用户49','https://i.pravatar.cc/150?img=9','', 'USER'),
+('0150','18900000150',@PWD,'测试用户50','https://i.pravatar.cc/150?img=10','', 'USER'),
+('0151','18900000151',@PWD,'测试用户51','https://i.pravatar.cc/150?img=11','', 'USER'),
+('0152','18900000152',@PWD,'测试用户52','https://i.pravatar.cc/150?img=12','', 'USER'),
+('0153','18900000153',@PWD,'测试用户53','https://i.pravatar.cc/150?img=13','', 'USER'),
+('0154','18900000154',@PWD,'测试用户54','https://i.pravatar.cc/150?img=14','', 'USER'),
+('0155','18900000155',@PWD,'测试用户55','https://i.pravatar.cc/150?img=15','', 'USER'),
+('0156','18900000156',@PWD,'测试用户56','https://i.pravatar.cc/150?img=16','', 'USER'),
+('0157','18900000157',@PWD,'测试用户57','https://i.pravatar.cc/150?img=17','', 'USER'),
+('0158','18900000158',@PWD,'测试用户58','https://i.pravatar.cc/150?img=18','', 'USER'),
+('0159','18900000159',@PWD,'测试用户59','https://i.pravatar.cc/150?img=19','', 'USER'),
+('0160','18900000160',@PWD,'测试用户60','https://i.pravatar.cc/150?img=20','', 'USER');
 
 -- 取出 userId，便于后续插入评分/评论
 SET @U0101 = (SELECT id FROM `mymovie_user`.`user` WHERE username='0101' LIMIT 1);
@@ -63,7 +104,7 @@ SET @U0120 = (SELECT id FROM `mymovie_user`.`user` WHERE username='0120' LIMIT 1
 
 -- 说明：
 -- - movie_id 默认使用 1-30（要求你已执行 movie_data_import.sql 导入了影片）
--- - 评分分布包含高分/低分，方便你验证“喜欢/排除”或协同过滤策略的效果
+-- - 0101-0120 评分覆盖高分/低分；0121-0160 为「口味簇」高重叠+尾部错开，使皮尔逊能稳定找到正相关邻居、候选片覆盖 9-30
 
 -- 用户 0101：5 部
 INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
@@ -304,4 +345,538 @@ INSERT INTO `mymovie_interaction`.review (user_id, movie_id, content) VALUES
 (@U0120, 29, '不喜欢。'),
 (@U0120, 30, '很喜欢。')
 ON DUPLICATE KEY UPDATE content=VALUES(content), updated_at=CURRENT_TIMESTAMP;
+
+-- ========== 0121-0160：高重叠「口味簇」+ 9-30 错开，用于喂饱协同过滤 Top10 ==========
+-- 每人 10 条评分；核心 1-8 条分数一致，皮尔逊在簇内为正；尾部 2 条按用户编号错开到 9-30 号片，供邻居推荐未看影片
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0121' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0121' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0121' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0121' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0121' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0121' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0121' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0121' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0121' LIMIT 1), 9, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0121' LIMIT 1), 10, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0122' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0122' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0122' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0122' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0122' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0122' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0122' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0122' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0122' LIMIT 1), 11, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0122' LIMIT 1), 12, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0123' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0123' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0123' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0123' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0123' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0123' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0123' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0123' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0123' LIMIT 1), 13, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0123' LIMIT 1), 14, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0124' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0124' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0124' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0124' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0124' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0124' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0124' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0124' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0124' LIMIT 1), 15, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0124' LIMIT 1), 16, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0125' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0125' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0125' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0125' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0125' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0125' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0125' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0125' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0125' LIMIT 1), 17, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0125' LIMIT 1), 18, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0126' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0126' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0126' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0126' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0126' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0126' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0126' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0126' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0126' LIMIT 1), 19, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0126' LIMIT 1), 20, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0127' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0127' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0127' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0127' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0127' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0127' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0127' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0127' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0127' LIMIT 1), 21, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0127' LIMIT 1), 22, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0128' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0128' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0128' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0128' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0128' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0128' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0128' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0128' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0128' LIMIT 1), 23, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0128' LIMIT 1), 24, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0129' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0129' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0129' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0129' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0129' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0129' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0129' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0129' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0129' LIMIT 1), 25, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0129' LIMIT 1), 26, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0130' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0130' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0130' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0130' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0130' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0130' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0130' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0130' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0130' LIMIT 1), 27, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0130' LIMIT 1), 28, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0131' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0131' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0131' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0131' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0131' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0131' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0131' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0131' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0131' LIMIT 1), 29, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0131' LIMIT 1), 30, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0132' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0132' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0132' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0132' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0132' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0132' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0132' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0132' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0132' LIMIT 1), 9, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0132' LIMIT 1), 10, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0133' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0133' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0133' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0133' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0133' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0133' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0133' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0133' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0133' LIMIT 1), 11, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0133' LIMIT 1), 12, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0134' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0134' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0134' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0134' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0134' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0134' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0134' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0134' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0134' LIMIT 1), 13, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0134' LIMIT 1), 14, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0135' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0135' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0135' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0135' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0135' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0135' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0135' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0135' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0135' LIMIT 1), 15, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0135' LIMIT 1), 16, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0136' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0136' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0136' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0136' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0136' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0136' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0136' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0136' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0136' LIMIT 1), 17, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0136' LIMIT 1), 18, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0137' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0137' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0137' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0137' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0137' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0137' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0137' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0137' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0137' LIMIT 1), 19, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0137' LIMIT 1), 20, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0138' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0138' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0138' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0138' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0138' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0138' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0138' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0138' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0138' LIMIT 1), 21, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0138' LIMIT 1), 22, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0139' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0139' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0139' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0139' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0139' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0139' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0139' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0139' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0139' LIMIT 1), 23, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0139' LIMIT 1), 24, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0140' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0140' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0140' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0140' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0140' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0140' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0140' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0140' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0140' LIMIT 1), 25, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0140' LIMIT 1), 26, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0141' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0141' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0141' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0141' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0141' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0141' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0141' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0141' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0141' LIMIT 1), 27, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0141' LIMIT 1), 28, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0142' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0142' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0142' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0142' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0142' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0142' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0142' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0142' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0142' LIMIT 1), 29, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0142' LIMIT 1), 30, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0143' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0143' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0143' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0143' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0143' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0143' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0143' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0143' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0143' LIMIT 1), 9, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0143' LIMIT 1), 10, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0144' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0144' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0144' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0144' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0144' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0144' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0144' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0144' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0144' LIMIT 1), 11, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0144' LIMIT 1), 12, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0145' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0145' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0145' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0145' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0145' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0145' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0145' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0145' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0145' LIMIT 1), 13, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0145' LIMIT 1), 14, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0146' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0146' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0146' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0146' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0146' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0146' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0146' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0146' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0146' LIMIT 1), 15, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0146' LIMIT 1), 16, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0147' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0147' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0147' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0147' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0147' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0147' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0147' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0147' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0147' LIMIT 1), 17, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0147' LIMIT 1), 18, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0148' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0148' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0148' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0148' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0148' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0148' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0148' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0148' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0148' LIMIT 1), 19, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0148' LIMIT 1), 20, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0149' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0149' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0149' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0149' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0149' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0149' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0149' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0149' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0149' LIMIT 1), 21, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0149' LIMIT 1), 22, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0150' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0150' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0150' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0150' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0150' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0150' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0150' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0150' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0150' LIMIT 1), 23, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0150' LIMIT 1), 24, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0151' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0151' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0151' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0151' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0151' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0151' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0151' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0151' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0151' LIMIT 1), 25, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0151' LIMIT 1), 26, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0152' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0152' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0152' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0152' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0152' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0152' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0152' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0152' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0152' LIMIT 1), 27, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0152' LIMIT 1), 28, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0153' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0153' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0153' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0153' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0153' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0153' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0153' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0153' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0153' LIMIT 1), 29, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0153' LIMIT 1), 30, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0154' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0154' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0154' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0154' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0154' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0154' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0154' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0154' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0154' LIMIT 1), 9, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0154' LIMIT 1), 10, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0155' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0155' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0155' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0155' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0155' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0155' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0155' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0155' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0155' LIMIT 1), 11, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0155' LIMIT 1), 12, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0156' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0156' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0156' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0156' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0156' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0156' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0156' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0156' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0156' LIMIT 1), 13, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0156' LIMIT 1), 14, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0157' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0157' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0157' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0157' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0157' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0157' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0157' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0157' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0157' LIMIT 1), 15, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0157' LIMIT 1), 16, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0158' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0158' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0158' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0158' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0158' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0158' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0158' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0158' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0158' LIMIT 1), 17, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0158' LIMIT 1), 18, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0159' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0159' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0159' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0159' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0159' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0159' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0159' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0159' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0159' LIMIT 1), 19, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0159' LIMIT 1), 20, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+INSERT INTO `mymovie_interaction`.rating (user_id, movie_id, rating) VALUES
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0160' LIMIT 1), 1, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0160' LIMIT 1), 2, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0160' LIMIT 1), 3, 3),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0160' LIMIT 1), 4, 5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0160' LIMIT 1), 5, 2),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0160' LIMIT 1), 6, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0160' LIMIT 1), 7, 4),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0160' LIMIT 1), 8, 3.5),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0160' LIMIT 1), 21, 4.0),
+((SELECT id FROM `mymovie_user`.`user` WHERE username='0160' LIMIT 1), 22, 3.5)
+ON DUPLICATE KEY UPDATE rating=VALUES(rating);
+
+-- ---------------------------------------------------------------------------
+-- 样例规模与选片（论文/调试）：为何需要约 40 个「高重叠」用户、评哪些片？
+-- 1) 协同过滤要皮尔逊>0 且与邻居至少有 2 部共同已评；若每人只评 5 部且片源分散，全库 20 人时
+--    常常算不出正相关邻居，或候选去重后不足 10 部。
+-- 2) 本脚本增加 40 人（0121-0160）对 1-8 号片打相同分，形成强正相关；另每人再评 2 部 9-30 号片（随用户
+--    编号成对错开），使「相似用户高分的、当前用户未评过的」候选在并集中容易达到 RECOMMEND_COUNT(=10)（
+--    前提是 mymovie_movie 中存在这些 movie_id）。若用 0001 等老账号测试，其已评 1-5 等与 0121+ 有>=2 部重叠即可成邻。
+-- 3) 若仍偏少，可再增加「同一帮人对同一批 1-12 号片」的评分条数，或让 recommend-service 在 CF 结果
+--    不足时用热门补齐（另改代码）。
+
 
